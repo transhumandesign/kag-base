@@ -33,28 +33,44 @@ bool isOwnerBlob(CBlob@ this, CBlob@ that)
 	return (that.getNetworkID() == this.get_u16("explosive_parent"));
 }
 
-void makeSmallExplosionParticle(Vec2f pos)
+void makeSmallExplosionParticle(Vec2f pos, float random_vel_amount = 0.0f, Vec2f extra_vel = Vec2f_zero)
 {
-#ifdef STAGING
 	MakeExplosionLightParticle(pos);
-#endif
 
-	ParticleAnimated("Entities/Effects/Sprites/SmallExplosion" + (XORRandom(3) + 1) + ".png",
-	                 pos, Vec2f(0, 0.5f), 0.0f, 1.0f,
+	Random r(XORRandom(9999));
+
+	CParticle@ part = ParticleAnimated("Entities/Effects/Sprites/SmallExplosion" + (XORRandom(3) + 1) + ".png",
+	                 pos,
+					 getRandomVelocity(0, r.NextFloat() * random_vel_amount, 360.0f) + extra_vel,
+					 0.0f, 1.0f,
 	                 3 + XORRandom(3),
-	                 -0.1f, true);
+	                 0.0f, true);
+
+	if (part !is null)
+	{
+		// part.collides = true;
+		part.damping = 0.93f;
+	}
 }
 
-void makeLargeExplosionParticle(Vec2f pos)
+void makeLargeExplosionParticle(Vec2f pos, float random_vel_amount = 0.0f, Vec2f extra_vel = Vec2f_zero)
 {
-#ifdef STAGING
 	MakeExplosionLightParticle(pos);
-#endif
 
-	ParticleAnimated("Entities/Effects/Sprites/Explosion.png",
-	                 pos, Vec2f(0, 0.5f), 0.0f, 1.0f,
-	                 3 + XORRandom(3),
-	                 -0.1f, true);
+	Random r(XORRandom(9999));
+
+	CParticle@ part = ParticleAnimated("Entities/Effects/Sprites/Explosion.png",
+	                 pos,
+					 getRandomVelocity(0, r.NextFloat() * random_vel_amount, 360.0f) + extra_vel,
+					 0.0f, 1.0f,
+	                 3 + XORRandom(1),
+	                 0.0f, true);
+
+	if (part !is null)
+	{
+		// part.collides = true;
+		part.damping = 0.93f;
+	}
 }
 
 void Explode(CBlob@ this, f32 radius, f32 damage)
@@ -151,13 +167,17 @@ void Explode(CBlob@ this, f32 radius, f32 damage)
 
 	for (int i = 0; i < radius * 0.16; i++)
 	{
-		Vec2f partpos = pos + Vec2f(XORRandom(r * 2) - r, XORRandom(r * 2) - r);
+		Vec2f partpos = pos + Vec2f(XORRandom(r * 2) - r, XORRandom(r * 2) - r) * 0.75f;
 		Vec2f endpos = partpos;
+
+		Vec2f partvel = partpos - pos;
+		partvel.Normalize();
+		partvel *= 0.5f;
 
 		if (map !is null)
 		{
 			if (!map.rayCastSolid(pos, partpos, endpos))
-				makeSmallExplosionParticle(endpos);
+				makeSmallExplosionParticle(endpos, 0.4f, partvel);
 		}
 	}
 
@@ -331,11 +351,14 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 	Vec2f pos = this.getPosition();
 	CMap@ map = this.getMap();
 
+	Random r(XORRandom(9999));
+
 	f32 tilesize = map.tilesize;
 
-	Vec2f direction = _direction;
+	Vec2f directionNorm = _direction;
+	directionNorm.Normalize();
 
-	direction.Normalize();
+	Vec2f direction = directionNorm;
 	direction *= tilesize;
 
 	const f32 halfwidth = width * 0.5f;
@@ -365,7 +388,13 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 			bool justhurt = laststep || (width_step == 0 || width_step == width_steps + 1);
 			tpos += normal;
 
-			if (!justhurt && (((step + width_step) % 3 == 0) || XORRandom(3) == 0)) makeSmallExplosionParticle(tpos);
+			if (!justhurt && (((step + width_step) % 3 == 0) || XORRandom(3) == 0))
+			{
+				// make inner particles move towards the outside faster
+				const float distVelFactor = 0.4f * (1.0f - (float(step) / float(steps)));
+
+				makeSmallExplosionParticle(tpos, 0.8f, direction * distVelFactor);
+			}
 
 			if (isserver)
 			{
