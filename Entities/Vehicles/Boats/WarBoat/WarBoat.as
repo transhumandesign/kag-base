@@ -160,10 +160,7 @@ void onTick(CBlob@ this)
 		Vehicle_StandardControls(this, v);
 	}
 
-	if (this.getTickSinceCreated() % 12 == 0)
-	{
 		Vehicle_DontRotateInWater(this);
-	}
 }
 
 bool doesCollideWithBlob(CBlob@ this, CBlob@ blob)
