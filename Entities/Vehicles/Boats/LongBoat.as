@@ -1,4 +1,5 @@
 #include "VehicleCommon.as"
+#include "Hitters.as"
 
 // Boat logic
 
@@ -35,6 +36,8 @@ void onInit(CBlob@ this)
 
 	//bomb arrow damage value
 	this.set_f32("bomb resistance", 2.5f);
+
+	this.Tag("ignore keg knockback");
 
 	// additional shape
 
@@ -115,7 +118,7 @@ void onTick(CBlob@ this)
 		Vehicle_StandardControls(this, v);
 	}
 
-		Vehicle_DontRotateInWater(this);
+	Vehicle_DontRotateInWater(this);
 }
 
 bool doesCollideWithBlob(CBlob@ this, CBlob@ blob)
@@ -144,4 +147,38 @@ void onHealthChange(CBlob@ this, f32 oldHealth)
 		if (sail !is null)
 			sail.SetVisible(false);
 	}
+}
+
+f32 onHit(CBlob@ this, Vec2f worldPoint, Vec2f velocity, f32 damage, CBlob@ hitterBlob, u8 customData)
+{
+	if (customData == Hitters::keg)
+	{
+		// bias towards more vertical force else water drags nullifies most effect
+		Vec2f kegPos = hitterBlob.getPosition() - hitterBlob.getOldVelocity() * 2.0f; // hack
+		if (kegPos.y > this.getPosition().y + 6.0f) // below, old pos to handle phasing
+		{
+			velocity.y = -8000.0f;
+		}
+		else
+		{
+			velocity.y = +8000.0f;
+		}
+
+		velocity.Normalize();
+		velocity.x *= 15000.0f; // hardcoded to suit mass
+		velocity.y *= 16000.0f;
+
+		// boost downwards velocity to fight buoyancy
+		if (velocity.y > 0.0f) { velocity.y *= 1.2f; }
+
+		// on top of regular vel boost
+		this.AddForce(velocity);
+
+		// more dramatic rotation effect
+		float torque = velocity.x / 3.0f;
+		if (velocity.y > 0.0f) { torque = -torque; }
+		this.AddTorque(torque);
+	}
+
+	return damage;
 }

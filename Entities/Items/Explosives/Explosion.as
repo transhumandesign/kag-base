@@ -331,9 +331,9 @@ void Explode(CBlob@ this, f32 radius, f32 damage)
 
 void onHitBlob(CBlob@ this, Vec2f worldPoint, Vec2f velocity, f32 damage, CBlob@ hitBlob, u8 customData)
 {
-	if (customData == Hitters::bomb || customData == Hitters::water)
+	if (customData == Hitters::bomb || customData == Hitters::keg || customData == Hitters::water)
 	{
-		if (!hitBlob.hasTag("player"))
+		if (!hitBlob.hasTag("player")) // handled in bombhit.as
 		{
 			hitBlob.AddForce(velocity);
 		}
@@ -465,11 +465,10 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 		map.getBlobsInBox(pos - tolerance, pos + (direction * length) + tolerance, @blobs);
 	}
 
-	for (uint i = 0; i < blobs.length; i++)
+	for (uint i = 0; i < blobs.length;)
 	{
 		CBlob@ hit_blob = blobs[i];
-		if (hit_blob is this)
-			continue;
+		if (hit_blob is this) { ++i; continue; }
 
 		float rad = Maths::Max(tilesize, hit_blob.getRadius() * 0.25f);
 		Vec2f hit_blob_pos = hit_blob.getPosition();
@@ -486,6 +485,18 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 		if (p >= 0.0f && p < length && q < halfwidth)
 		{
 			HitBlob(this, m_pos, hit_blob, length, damage, hitter, false, should_teamkill);
+
+			// take out the blob from the list so that other linearexplosions don't dupe damage and velocity
+			// (swap `i` and last element and shrink for speed)
+			CBlob@ tmp = @blobs[blobs.length - 1];
+			@blobs[blobs.length - 1] = @hit_blob;
+			@blobs[i] = @tmp;
+			blobs.resize(blobs.length - 1);
+			// don't increment i as we need to process i-th again
+		}
+		else
+		{
+			++i;
 		}
 	}
 }
