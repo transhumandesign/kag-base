@@ -35,6 +35,7 @@ void onInit(CBlob@ this)
 	this.getShape().SetOffset(Vec2f(0, 16));
 	this.getShape().getConsts().bullet = false;
 	this.getShape().getConsts().transports = true;
+	this.getShape().SetActiveSync(true);
 
 	AttachmentPoint@[] aps;
 	if (this.getAttachmentPoints(@aps))

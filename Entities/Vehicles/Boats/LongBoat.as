@@ -24,6 +24,7 @@ void onInit(CBlob@ this)
 	this.getShape().SetCenterOfMassOffset(Vec2f(-1.5f, 6.0f));
 	this.getShape().getConsts().transports = true;
 	this.getShape().getConsts().bullet = false;
+	this.getShape().SetActiveSync(true);
 	this.set_f32("map dmg modifier", 150.0f);
 
 	// add custom capture zone
