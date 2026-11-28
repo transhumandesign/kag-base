@@ -47,7 +47,7 @@ void onBlobDie(CRules@ this, CBlob@ blob) {
     }
 }
 
-void onBlobCreated(CBlob@ blob) {
+void onBlobCreated(CRules@ this, CBlob@ blob) {
     CSteamAchievements@ ach = getSteamAchievements();
     CPlayer@ localPlayer = getLocalPlayer();
     if (ach is null)

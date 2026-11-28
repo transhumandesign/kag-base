@@ -1,0 +1,106 @@
+#define CLINET_ONLY
+
+#include "AnimalConsts.as";
+
+void onAttach(CBlob@ this, CBlob@ attached, AttachmentPoint@ attachedPoint) {
+    CSteamAchievements@ ach = getSteamAchievements();
+    CBlob@ localBlob = getLocalPlayerBlob();
+
+    if (localBlob is null || ach is null)
+        return;
+
+    string name = attached.getName();
+    string apName = attachedPoint.name;
+
+    if (attachedPoint.getBlob() == localBlob) {
+        if (name == 'quaters' && apName == 'BED') {
+            ach.Unlock(Steam::USE_QUATERS);
+        } else if (name == 'mine' && apName == 'PICKUP' && localBlob.getTeamNum() != attached.getTeamNum()) {
+            ach.Unlock(Steam::STEAL_MINE);
+        }
+
+        HandleAnimalTypes(ach, localBlob, attached, name, apName);
+        HandleVehicleTypes(ach, localBlob, attached, name, apName);
+    }
+
+    if (apName == 'ROWER' || apName == 'SAIL') {
+        int rowerCount = 0;
+        bool myPlayerRowing = false;
+        
+        const int count = this.getAttachmentPointCount();
+		for (int i = 0; i < count; i++) {
+			AttachmentPoint @ap = this.getAttachmentPoint(i);
+            if (ap.getOccupied() is null)
+                continue;
+
+            if (ap.name == 'ROWER' || ap.name == 'SAIL')
+                ++rowerCount;
+            
+            if (ap.getOccupied() is localBlob)
+                myPlayerRowing = true;
+        }
+
+        if (myPlayerRowing && rowerCount >= 3)
+            ach.Unlock(Steam::ROWER);
+    }
+}
+
+
+// TODO: Future improvement?
+// Keep track of amount of times a ballista has been entered instead of setting to 1
+// And just bitwise the results (not touching it as its steam settings)
+void HandleVehicleTypes(CSteamAchievements@ ach, CBlob@ localBlob, CBlob@ attached, string name, string apName) {
+    bool hasChanged = false;
+    if (name == "ballista" && apName == 'DRIVER') {
+        hasChanged = true;
+        ach.SetStat(Steam::usedBallista, 1);
+    } else if (name == "catapult" && apName == 'DRIVER') {
+        hasChanged = true;
+        ach.SetStat(Steam::usedCatapult, 1);
+    } else if (name == "warboat" && apName == 'ROWER') {
+        hasChanged = true;
+        ach.SetStat(Steam::usedWarboat, 1);
+    } else if (name == "longboat" && (apName == 'ROWER' || apName == 'SAIL')) {
+        hasChanged = true;
+        ach.SetStat(Steam::usedLongboat, 1);
+    } else if (name == "dinghy" && apName == 'ROWER') {
+        hasChanged = true;
+        ach.SetStat(Steam::usedDinghy, 1);
+    }
+
+    if (hasChanged) {
+        ach.SetStat(Steam::usedAnimalTypes, 
+            ach.GetStat(usedBallista) +
+            ach.GetStat(usedCatapult) +
+            ach.GetStat(usedWarboat) +
+            ach.GetStat(usedLongboat) +
+            ach.Getstat(usedDinghy)
+        );
+    }
+}
+
+void HandleAnimalTypes(CSteamAchievements@ ach, CBlob@ localBlob, CBlob@ attached, string name, string apName) {
+    bool hasChanged = false;
+    if (name == "bison" && apName == 'DRIVER') {
+        ach.SetStat(Steam::usedBison, 1);
+        hasChanged = true;
+
+        if (attached.get_u16(friend_property) == localBlob.getNetworkID())
+            ach.Unlock(Steam::RIDE_BISON);
+    } else if (name == "shark" && apName == 'DRIVER') {
+        hasChanged = true;
+        ach.SetStat(Steam::usedShark, 1);
+    } else if (name == 'chicken' && apName == 'PICKUP') {
+        hasChanged = true;
+        ach.SetStat(Steam::usedChicken, 1);
+    }
+
+    if (hasChanged) {
+        ach.SetStat(Steam::usedAnimalTypes, 
+            ach.GetStat(usedChicken) +
+            ach.GetStat(usedBison) +
+            ach.GetStat(usedBison) +
+            ach.GetStat(usedFishy)
+        );
+    }
+}
