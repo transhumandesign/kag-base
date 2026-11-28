@@ -1,7 +1,6 @@
 #define CLIENT_ONLY
 
-void onStateChange(CRules@ this, const u8 oldState)
-{
+void onStateChange(CRules@ this, const u8 oldState) {
     CSteamAchievements@ ach = getSteamAchievements();
     CPlayer@ player = getLocalPlayer();
     if (ach is null || player is null

@@ -20,7 +20,6 @@ enum StatsBool {
     TDM_OMA,
 }
 
-
 string[] InternalNumberStats = {
     "BombKillTime",
     "BombKillCount",
@@ -39,7 +38,6 @@ string[] InternalBoolStats = {
 
     "TDM_OMA"
 };
-
 
 u32 GetStat(StatsNumber stat) {
     return getRules().get_u32(InternalNumberStats[stat]);
@@ -60,4 +58,3 @@ bool GetStat(StatsBool stat) {
 void SetStat(StatsBool stat, bool value) {
     getRules().set_bool(InternalBoolStats[stat], value);
 }
-
