@@ -41,7 +41,7 @@ void onBlobDie(CRules@ this, CBlob@ blob) {
     CSteamAchievements@ ach = getSteamAchievements();
     CPlayer@ localPlayer = getLocalPlayer();
 
-    if (blob.getPlayerOfRecentDamage() is localPlayer && ach !is null) {
+    if (ach !is null && blob.getPlayerOfRecentDamage() is localPlayer) {
         if (blob.getName() == "mine" && blob.getTeamNum() != localPlayer.getTeamNum())
             ach.Unlock(Steam::DEFUSE_MINE);
     }
@@ -77,15 +77,15 @@ void onEnterChat(CRules @this) {
 
 void onPlayerDie(CRules@ this, CPlayer@ victim, CPlayer@ attacker, u8 customData) {
     CSteamAchievements@ ach = getSteamAchievements();
-    if (isServer() || victim.isBot() || ach is null)
+    if (ach is null)
         return;
 
     if (customData == Hitters::suicide && victim.isMyPlayer())
         ach.Unlock(Steam::SUICIDE);
 
-    if (attacker !is null &&
-        attacker.isMyPlayer() &&
-            attacker.getTeamNum() != victim.getTeamNum()) {
+    if (attacker !is null 
+        && attacker.isMyPlayer() 
+        && attacker.getTeamNum() != victim.getTeamNum()) {
         CBlob@ myBlob = attacker.getBlob();
 
         // Did we kill somebody else?

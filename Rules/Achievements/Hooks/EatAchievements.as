@@ -5,7 +5,7 @@ void onEatAch(CBlob@ this, CBlob@ ate) {
         return;
     
     if (local is this) {
-        if (ate.getName() == 'flower')
+        if (ate.getName() == 'flowers')
             ach.Unlock(Steam::USE_FLOWER);
         else if (ate.getName() == 'fishy') {
             ach.SetStat(Steam::usedFishy, 1);

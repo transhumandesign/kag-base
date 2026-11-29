@@ -31,10 +31,10 @@ void onAddToInventory(CBlob@ this, CBlob@ blob) {
     }
     else if (this.getName() == 'archer') {
         CInventory@ inv = this.getInventory();
-        if (inv.getCount("mat_arrows")
-            && inv.getCount("mat_firearrows")
-            && inv.getCount("mat_waterarrows")
-            && inv.getCount("mat_bombarrows")
+        if (inv.getCount("mat_arrows") > 0
+            && inv.getCount("mat_firearrows") > 0
+            && inv.getCount("mat_waterarrows") > 0
+            && inv.getCount("mat_bombarrows") > 0
         )
             ach.Unlock(Steam::CARRY_ARROW_TYPES_4);
     }
@@ -51,9 +51,9 @@ void onAttach(CBlob@ this, CBlob@ attached, AttachmentPoint@ attachedPoint) {
     string name = attached.getName();
     string apName = attachedPoint.name;
 
-    if (attachedPoint.getBlob() == localBlob) {
-        if (name == 'quaters' && apName == 'BED') {
-            ach.Unlock(Steam::USE_QUATERS);
+    if (attachedPoint.getBlob() is localBlob) {
+        if (name == 'quarters' && apName == 'BED') {
+            ach.Unlock(Steam::USE_QUARTERS);
         } else if (name == 'mine' && apName == 'PICKUP' && localBlob.getTeamNum() != attached.getTeamNum()) {
             ach.Unlock(Steam::STEAL_MINE);
         }
@@ -109,11 +109,11 @@ void HandleVehicleTypes(CSteamAchievements@ ach, CBlob@ localBlob, CBlob@ attach
 
     if (hasChanged) {
         ach.SetStat(Steam::usedVehicleTypes, 
-            ach.GetStat(usedBallista) +
-            ach.GetStat(usedCatapult) +
-            ach.GetStat(usedWarboat) +
-            ach.GetStat(usedLongboat) +
-            ach.Getstat(usedDinghy)
+            ach.GetStat(Steam::usedBallista) +
+            ach.GetStat(Steam::usedCatapult) +
+            ach.GetStat(Steam::usedWarboat) +
+            ach.GetStat(Steam::usedLongboat) +
+            ach.GetStat(Steam::usedDinghy)
         );
     }
 }
