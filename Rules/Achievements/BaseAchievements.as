@@ -67,10 +67,21 @@ void onBlobCreated(CRules@ this, CBlob@ blob) {
     }
 }
 
+void onEnterChat(CRules @this) {
+    CSteamAchievements@ ach = getSteamAchievements();
+    if (ach is null)
+        return;
+
+    ach.Unlock(Steam::USE_CHAT);
+}
+
 void onPlayerDie(CRules@ this, CPlayer@ victim, CPlayer@ attacker, u8 customData) {
     CSteamAchievements@ ach = getSteamAchievements();
     if (isServer() || victim.isBot() || ach is null)
         return;
+
+    if (customData == Hitters::suicide && victim.isMyPlayer())
+        ach.Unlock(Steam::SUICIDE);
 
     if (attacker !is null &&
         attacker.isMyPlayer() &&

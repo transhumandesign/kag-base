@@ -2,6 +2,32 @@
 
 #include "AnimalConsts.as";
 
+
+
+void onAddToInventory(CBlob@ this, CBlob@ blob) {
+    CSteamAchievements@ ach = getSteamAchievements();
+    CBlob@ localBlob = getLocalPlayerBlob();
+    if (ach is null || localBlob is null || this !is localBlob)
+        return;
+
+    if (blob.getName() == 'food') {
+        int burgerCount = this.getInventory().getCount("food");
+
+        if (burgerCount >= 4)
+            ach.Unlock(Steam::CARRY_BURGER_4);
+    }
+    else if (this.getName() == 'archer') {
+        CInventory@ inv = this.getInventory();
+        if (inv.getCount("mat_arrows")
+            && inv.getCount("mat_firearrows")
+            && inv.getCount("mat_waterarrows")
+            && inv.getCount("mat_bombarrows")
+        )
+            ach.Unlock(Steam::CARRY_ARROW_TYPES_4);
+    }
+}
+
+
 void onAttach(CBlob@ this, CBlob@ attached, AttachmentPoint@ attachedPoint) {
     CSteamAchievements@ ach = getSteamAchievements();
     CBlob@ localBlob = getLocalPlayerBlob();
@@ -69,7 +95,7 @@ void HandleVehicleTypes(CSteamAchievements@ ach, CBlob@ localBlob, CBlob@ attach
     }
 
     if (hasChanged) {
-        ach.SetStat(Steam::usedAnimalTypes, 
+        ach.SetStat(Steam::usedVehicleTypes, 
             ach.GetStat(usedBallista) +
             ach.GetStat(usedCatapult) +
             ach.GetStat(usedWarboat) +
