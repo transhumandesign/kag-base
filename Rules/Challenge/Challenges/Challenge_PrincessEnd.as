@@ -1,4 +1,5 @@
 #include "ChallengesCommon.as"
+#include "PrincessAchievements.as";
 
 const string OUTRO_TEXT =
     "   And so this adventure ends. The evil Sedgwick lies vanquished, the beautiful Geti safe in your arms. For the first time in memory, the country basks in the sunlight of peace. But beware: for the King's warrior there is always a next time. . . .";
@@ -100,7 +101,7 @@ void onRender(CMap@ this)
 
 		if (getNet().isServer() && time == gameEndTime)
 		{
-			PrincessSaved(princessAlive);
+			onPrincessSaved(princessAlive);
 			ExitToMenu();
 			MessageBox(getTranslatedString("The End."), getTranslatedString("For more adventures there is an entire multiplayer world ready to explore. Just launch the servers browser in Multiplayer"), true);
 		}

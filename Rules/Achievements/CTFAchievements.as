@@ -1,3 +1,5 @@
+#define CLIENT_ONLY
+
 void onPlayerDie(CRules@ this, CPlayer@ victim, CPlayer@ attacker, u8 customData) {
     CSteamAchievements@ ach = getSteamAchievements();
     if (isServer() || victim.isBot() || ach is null)

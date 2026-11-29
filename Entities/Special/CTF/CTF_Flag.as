@@ -2,6 +2,7 @@
 
 #include "CTF_FlagCommon.as"
 #include "CTF_Structs.as"
+#include "FlagAchievements.as"
 
 const u16 fast_return_speedup = 3;
 
@@ -227,7 +228,8 @@ void onCommand(CBlob@ this, u8 cmd, CBitStream @params)
 		{
 			needsmessage = true;
 			message = "captured by " + blob.getPlayer().getUsername() + "!";
-
+			onPlayerCapAch(blob);
+			
 			Sound::Play("/flag_score.ogg");
 		}
 	}
@@ -241,6 +243,11 @@ void onCommand(CBlob@ this, u8 cmd, CBitStream @params)
 			message = "returned due to teamwork!";
 		else
 			message = "returned!";
+		
+		CBlob@ local = getLocalPlayerBlob();
+		if (local !is null && local.getTeamNum() == this.getTeamNum() 
+			&& this.isOverlapping(local))
+				onPlayerReturnAch(local);
 	}
 
 	if (needsmessage)

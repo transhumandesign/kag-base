@@ -1,6 +1,7 @@
 // show menu that only allows to join spectator
 
 #include "SwitchFromSpec.as"
+#include "SwapTeamAchievements.as"
 
 const int BUTTON_SIZE = 4;
 
@@ -22,6 +23,7 @@ void Callback_PickTeams(CBitStream@ params)
 	if (CanSwitchFromSpec(getRules(), player, team))
 	{
 		player.client_ChangeTeam(team);
+		onSwapTeamAch(player);
 		getHUD().ClearMenus();
 	}
 	else

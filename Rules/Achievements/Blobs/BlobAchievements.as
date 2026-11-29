@@ -2,7 +2,20 @@
 
 #include "AnimalConsts.as";
 
+void onInit(CBlob@ this)
+{
+    this.getCurrentScript().runFlags |= Script::tick_myplayer;
+}
 
+void onTick(CBlob@ this)
+{
+    CSteamAchievements@ ach = getSteamAchievements();
+    if (ach is null)
+        return;
+
+    if (getLocalPlayer().getCoins() >= 500)
+        ach.Unlock(Steam::COINS_500);
+}
 
 void onAddToInventory(CBlob@ this, CBlob@ blob) {
     CSteamAchievements@ ach = getSteamAchievements();
@@ -123,10 +136,10 @@ void HandleAnimalTypes(CSteamAchievements@ ach, CBlob@ localBlob, CBlob@ attache
 
     if (hasChanged) {
         ach.SetStat(Steam::usedAnimalTypes, 
-            ach.GetStat(usedChicken) +
-            ach.GetStat(usedBison) +
-            ach.GetStat(usedBison) +
-            ach.GetStat(usedFishy)
+            ach.GetStat(Steam::usedChicken) +
+            ach.GetStat(Steam::usedBison) +
+            ach.GetStat(Steam::usedBison) +
+            ach.GetStat(Steam::usedFishy)
         );
     }
 }

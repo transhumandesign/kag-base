@@ -1,4 +1,5 @@
 // common functions for Challenge maps
+#include "ChallengeAchievements.as";
 
 string g_statsFile;
 const string stats_tag = "challenge_stats";
@@ -66,6 +67,9 @@ void DefaultWin(CRules@ this, const string endGameMsg = "You won!")
 	this.SetCurrentState(GAME_OVER);
 	this.SetGlobalMessage(endGameMsg);
 	sv_mapautocycle = true;
+
+	if (endGameMsg == 'You won!')
+		ChallengeWinAch(this);
 }
 
 
