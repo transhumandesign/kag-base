@@ -59,8 +59,10 @@ void Heal(CBlob@ this, CBlob@ food)
 		this.Sync("heal amount", true);
 
 		food.Tag("healed");
-
-		food.SendCommand(food.getCommandID("heal command client")); // for sound
+		
+		CBitStream stream;
+		stream.write_netid(this.getNetworkID());
+		food.SendCommand(food.getCommandID("heal command client"), stream); // for sound
 
 		food.server_Die();
 	}

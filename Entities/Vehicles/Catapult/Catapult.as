@@ -1,6 +1,7 @@
 #include "VehicleCommon.as"
 #include "KnockedCommon.as";
 #include "GenericButtonCommon.as";
+#include "CatapultAchievements.as";
 
 // Catapult logic
 
@@ -276,7 +277,7 @@ void onCommand(CBlob@ this, u8 cmd, CBitStream @params)
 	}
 	else if (cmd == this.getCommandID("fire mag blob client") && isClient())
 	{
-		if (!isServer())
+		if (isClient())
 		{
 			u16 id;
 			if (!params.saferead_u16(id)) return;
@@ -284,8 +285,13 @@ void onCommand(CBlob@ this, u8 cmd, CBitStream @params)
 			CBlob@ occupied = getBlobByNetworkID(id);
 			if (occupied is null) return; 
 
-			v.onFire(this, occupied, v.charge);
-			v.SetFireDelay(v.getCurrentAmmo().fire_delay);
+			if (!isServer())
+			{
+				v.onFire(this, occupied, v.charge);
+				v.SetFireDelay(v.getCurrentAmmo().fire_delay);
+			}
+			
+			onCatapultFireAch(this, occupied);
 		}
 
 		this.getSprite().PlayRandomSound(v.getCurrentAmmo().fire_sound);
