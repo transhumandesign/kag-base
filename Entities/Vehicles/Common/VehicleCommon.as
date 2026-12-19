@@ -609,19 +609,38 @@ void UpdateWheels(CSprite@ sprite)
 
 void Vehicle_DontRotateInWater(CBlob@ this)
 {
-	if (getMap().isInWater(this.getPosition() + Vec2f(0.0f, this.getHeight() * 0.5f)))
+	if (this.isInWater())
 	{
-		const f32 thresh = 15.0f;
 		const f32 angle = this.getAngleDegrees();
-		if ((angle < thresh || angle > 360.0f - thresh) && !this.hasTag("sinking"))
+		if (!this.hasTag("sinking"))
 		{
-			this.setAngleDegrees(0.0f);
-			this.getShape().SetRotationsAllowed(false);
-			return;
+			// dampen angular velocity -- unsure if there is a better way?
+			float angVel = this.getAngularVelocity();
+			if (angVel < 0.5f) { angVel = 0.0f; }
+			angVel *= 0.5;
+			this.setAngularVelocity(angVel);
+
+			bool adjustDown = angle <= 180.0f;
+			const float amplitude = 0.1f;
+			const float lerpFactor = 0.0f;
+			const float thresh = 0.3f;
+
+			float sign = adjustDown ? -1.0f : 1.0f;
+
+			float newAngle = Maths::Lerp(
+				angle + amplitude * sign,
+				adjustDown ? 0.0f : 360.0f,
+				lerpFactor
+			);
+
+			// snap when really close
+			if (newAngle < thresh || 360.0f - newAngle < thresh) { newAngle = 0.0f; }
+			
+			// print("from " + angle + " to " + newAngle);
+
+			this.setAngleDegrees(newAngle);
 		}
 	}
-
-	this.getShape().SetRotationsAllowed(true);
 }
 
 bool Vehicle_doesCollideWithBlob_ground(CBlob@ this, CBlob@ blob)
