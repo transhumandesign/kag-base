@@ -20,6 +20,7 @@
 #include "Hitters.as";
 #include "ShieldCommon.as";
 #include "SplashWater.as";
+#include "ParticlesCommon.as";
 
 bool isOwnerBlob(CBlob@ this, CBlob@ that)
 {
@@ -32,20 +33,44 @@ bool isOwnerBlob(CBlob@ this, CBlob@ that)
 	return (that.getNetworkID() == this.get_u16("explosive_parent"));
 }
 
-void makeSmallExplosionParticle(Vec2f pos)
+void makeSmallExplosionParticle(Vec2f pos, float random_vel_amount = 0.0f, Vec2f extra_vel = Vec2f_zero)
 {
-	ParticleAnimated("Entities/Effects/Sprites/SmallExplosion" + (XORRandom(3) + 1) + ".png",
-	                 pos, Vec2f(0, 0.5f), 0.0f, 1.0f,
+	MakeExplosionLightParticle(pos);
+
+	Random r(XORRandom(9999));
+
+	CParticle@ part = ParticleAnimated("Entities/Effects/Sprites/SmallExplosion" + (XORRandom(3) + 1) + ".png",
+	                 pos,
+					 getRandomVelocity(0, r.NextFloat() * random_vel_amount, 360.0f) + extra_vel,
+					 0.0f, 1.0f,
 	                 3 + XORRandom(3),
-	                 -0.1f, true);
+	                 0.0f, true);
+
+	if (part !is null)
+	{
+		// part.collides = true;
+		part.damping = 0.93f;
+	}
 }
 
-void makeLargeExplosionParticle(Vec2f pos)
+void makeLargeExplosionParticle(Vec2f pos, float random_vel_amount = 0.0f, Vec2f extra_vel = Vec2f_zero)
 {
-	ParticleAnimated("Entities/Effects/Sprites/Explosion.png",
-	                 pos, Vec2f(0, 0.5f), 0.0f, 1.0f,
-	                 3 + XORRandom(3),
-	                 -0.1f, true);
+	MakeExplosionLightParticle(pos);
+
+	Random r(XORRandom(9999));
+
+	CParticle@ part = ParticleAnimated("Entities/Effects/Sprites/Explosion.png",
+	                 pos,
+					 getRandomVelocity(0, r.NextFloat() * random_vel_amount, 360.0f) + extra_vel,
+					 0.0f, 1.0f,
+	                 3 + XORRandom(1),
+	                 0.0f, true);
+
+	if (part !is null)
+	{
+		// part.collides = true;
+		part.damping = 0.93f;
+	}
 }
 
 void Explode(CBlob@ this, f32 radius, f32 damage)
@@ -142,13 +167,17 @@ void Explode(CBlob@ this, f32 radius, f32 damage)
 
 	for (int i = 0; i < radius * 0.16; i++)
 	{
-		Vec2f partpos = pos + Vec2f(XORRandom(r * 2) - r, XORRandom(r * 2) - r);
+		Vec2f partpos = pos + Vec2f(XORRandom(r * 2) - r, XORRandom(r * 2) - r) * 0.75f;
 		Vec2f endpos = partpos;
+
+		Vec2f partvel = partpos - pos;
+		partvel.Normalize();
+		partvel *= 0.5f;
 
 		if (map !is null)
 		{
 			if (!map.rayCastSolid(pos, partpos, endpos))
-				makeSmallExplosionParticle(endpos);
+				makeSmallExplosionParticle(endpos, 0.4f, partvel);
 		}
 	}
 
@@ -260,7 +289,7 @@ void Explode(CBlob@ this, f32 radius, f32 damage)
 
 							if (canHit)
 							{
-								if (canExplosionDamage(map, tpos, tile))
+								if (canExplosionDamage(tile))
 								{
 									if (!map.isTileBedrock(tile))
 									{
@@ -302,9 +331,9 @@ void Explode(CBlob@ this, f32 radius, f32 damage)
 
 void onHitBlob(CBlob@ this, Vec2f worldPoint, Vec2f velocity, f32 damage, CBlob@ hitBlob, u8 customData)
 {
-	if (customData == Hitters::bomb || customData == Hitters::water)
+	if (customData == Hitters::bomb || customData == Hitters::keg || customData == Hitters::water)
 	{
-		if (!hitBlob.hasTag("player"))
+		if (!hitBlob.hasTag("player")) // handled in bombhit.as
 		{
 			hitBlob.AddForce(velocity);
 		}
@@ -322,11 +351,14 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 	Vec2f pos = this.getPosition();
 	CMap@ map = this.getMap();
 
+	Random r(XORRandom(9999));
+
 	f32 tilesize = map.tilesize;
 
-	Vec2f direction = _direction;
+	Vec2f directionNorm = _direction;
+	directionNorm.Normalize();
 
-	direction.Normalize();
+	Vec2f direction = directionNorm;
 	direction *= tilesize;
 
 	const f32 halfwidth = width * 0.5f;
@@ -356,7 +388,13 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 			bool justhurt = laststep || (width_step == 0 || width_step == width_steps + 1);
 			tpos += normal;
 
-			if (!justhurt && (((step + width_step) % 3 == 0) || XORRandom(3) == 0)) makeSmallExplosionParticle(tpos);
+			if (!justhurt && (((step + width_step) % 3 == 0) || XORRandom(3) == 0))
+			{
+				// make inner particles move towards the outside faster
+				const float distVelFactor = 0.4f * (1.0f - (float(step) / float(steps)));
+
+				makeSmallExplosionParticle(tpos, 0.8f, direction * distVelFactor);
+			}
 
 			if (isserver)
 			{
@@ -372,7 +410,7 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 				}
 				else if (t != CMap::tile_empty && t != CMap::tile_ground_back)
 				{
-					if (canExplosionDamage(map, tpos, t))
+					if (canExplosionDamage(t))
 					{
 						if (!justhurt)
 							damaged = true;
@@ -427,11 +465,10 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 		map.getBlobsInBox(pos - tolerance, pos + (direction * length) + tolerance, @blobs);
 	}
 
-	for (uint i = 0; i < blobs.length; i++)
+	for (uint i = 0; i < blobs.length;)
 	{
 		CBlob@ hit_blob = blobs[i];
-		if (hit_blob is this)
-			continue;
+		if (hit_blob is this) { ++i; continue; }
 
 		float rad = Maths::Max(tilesize, hit_blob.getRadius() * 0.25f);
 		Vec2f hit_blob_pos = hit_blob.getPosition();
@@ -448,6 +485,18 @@ void LinearExplosion(CBlob@ this, Vec2f _direction, f32 length, const f32 width,
 		if (p >= 0.0f && p < length && q < halfwidth)
 		{
 			HitBlob(this, m_pos, hit_blob, length, damage, hitter, false, should_teamkill);
+
+			// take out the blob from the list so that other linearexplosions don't dupe damage and velocity
+			// (swap `i` and last element and shrink for speed)
+			CBlob@ tmp = @blobs[blobs.length - 1];
+			@blobs[blobs.length - 1] = @hit_blob;
+			@blobs[i] = @tmp;
+			blobs.resize(blobs.length - 1);
+			// don't increment i as we need to process i-th again
+		}
+		else
+		{
+			++i;
 		}
 	}
 }
@@ -482,19 +531,9 @@ void BombermanExplosion(CBlob@ this, f32 radius, f32 damage, f32 map_damage_radi
 
 }
 
-bool canExplosionDamage(CMap@ map, Vec2f tpos, TileType t)
+bool canExplosionDamage(TileType t)
 {
-	CBlob@ blob = map.getBlobAtPosition(tpos); // TODO: make platform get detected
-	bool hasValidFrontBlob = false;
-	bool isBackwall = (t == CMap::tile_castle_back || t == CMap::tile_castle_back_moss || t == CMap::tile_wood_back);
-	if (blob !is null)
-	{
-		string name = blob.getName();
-		hasValidFrontBlob = (name == "wooden_door" || name == "stone_door" || name == "trap_block" || name == "wooden_platform" || name == "bridge");
-	}
-	return map.getSectorAtPosition(tpos, "no build") is null &&
-	       (t != CMap::tile_ground_d0 && t != CMap::tile_stone_d0) && //don't _destroy_ ground, hit until its almost dead tho
-		   !(hasValidFrontBlob && isBackwall); // don't destroy backwall if there is a door or trap block
+	return t != CMap::tile_ground_d0 && t != CMap::tile_stone_d0;  //don't _destroy_ ground, hit until its almost dead tho
 }
 
 bool canExplosionDestroy(CMap@ map, Vec2f tpos, TileType t)
