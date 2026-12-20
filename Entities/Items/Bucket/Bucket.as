@@ -184,6 +184,11 @@ void DoSplash(CBlob@ this)
 	SetFrame(this, this.get_u8("filled") > 0);
 }
 
+void onThisAddToInventory(CBlob@ this, CBlob@ inventoryBlob)
+{
+	this.set_u8("water_delay", 1);
+}
+
 //sprite
 
 void onInit(CSprite@ this)
