@@ -158,7 +158,6 @@ void onTick(CBlob@ this)
 		}
 
 		float amount = Maths::Lerp(0.05f, 0.25f, Maths::Clamp01((this.getShape().vellen - splashThresh) * 0.3f));
-		print("" + amount);
 
 		// continuous splash
 		const float limit = this.getWidth() * 0.4f;
