@@ -667,6 +667,16 @@ class ShieldSlideState : KnightState
 				return false;
 			}
 		}
+		else if (!inair && !this.isInWater())
+		{
+			Vec2f vec;
+			const int direction = this.getAimDirection(vec);
+			if (direction != 1)
+			{
+				knight.state = KnightStates::shielding;
+				return true;
+			}
+		}
 
 		ShieldMovement(moveVars);
 
