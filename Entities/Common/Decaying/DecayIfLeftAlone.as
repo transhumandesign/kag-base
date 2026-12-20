@@ -23,7 +23,7 @@ void onTick(CBlob@ this)
 		for (uint i = 0; i < blobsInRadius.length; i++)
 		{
 			CBlob @b = blobsInRadius[i];
-			if (b.getTeamNum() == s32(team) && (b.hasTag("player") || b.hasTag("war_base")))
+			if (b.getTeamNum() == s32(team) && b.hasTag("player")))
 			{
 				return;
 			}

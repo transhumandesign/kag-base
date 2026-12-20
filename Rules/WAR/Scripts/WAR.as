@@ -397,8 +397,6 @@ shared class WarSpawns : RespawnSystem
 
 shared class WarCore : RulesCore
 {
-	string base_name = "war_base";
-
 	s32 warmUpTime;
 	s32 gameDuration;
 	s32 spawnTime;

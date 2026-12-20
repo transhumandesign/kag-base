@@ -55,9 +55,6 @@ namespace WARCosts
 
 	//Builder Menu
 	s32 factory_wood, workbench_wood;
-
-	//WAR_Base.as
-	s32 tunnel_stone, kitchen_wood;
 }
 
 //// BUILDER COSTS ////
@@ -198,10 +195,6 @@ void InitCosts()
 	//CommonBuilderBlocks.as
 	WARCosts::factory_wood =                ReadCost(cfg, costs, "cost_factory_wood"       , 150);
 	WARCosts::workbench_wood =              ReadCost(cfg, costs, "cost_workbench_wood"     , 120);
-
-	//WAR_Base.as
-	WARCosts::tunnel_stone =                ReadCost(cfg, costs, "cost_tunnel_stone"       , 100);
-	WARCosts::kitchen_wood =                ReadCost(cfg, costs, "cost_kitchen_wood"       , 100);
 
 	// builder costs ////////////////////////////////////////////////////////////
 

@@ -342,9 +342,6 @@ int getTravelDirectionIndex(CBlob@ this, CBlob@ tunnel) {
 
 string getTravelIcon(CBlob@ this, CBlob@ tunnel, int direction_index)
 {
-	if (tunnel.getName() == "war_base")
-		return "$WAR_BASE$";
-
 	int team = tunnel.getTeamNum();
 	string[] directions =
 	{
@@ -365,9 +362,6 @@ string getTravelIcon(CBlob@ this, CBlob@ tunnel, int direction_index)
 
 string getTravelDescription(CBlob@ this, CBlob@ tunnel, int direction_index)
 {
-	if (tunnel.getName() == "war_base")
-		return "Return to base";
-
 	const string[] directions =
 	{
 		"Travel right",
