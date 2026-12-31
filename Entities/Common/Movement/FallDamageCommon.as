@@ -6,14 +6,14 @@
 
 f32 BaseFallSpeed()
 {
-	const f32 BASE_FALL_VEL = 8.0f;
+	const f32 BASE_FALL_VEL = 9.6f;
 	return getRules().exists("fall vel modifier") ? getRules().get_f32("fall vel modifier") * BASE_FALL_VEL : BASE_FALL_VEL;
 }
 
 f32 FallDamageAmount(float vely)
 {
 	const f32 base = BaseFallSpeed();
-	const f32 ramp = 1.2f;
+	const f32 ramp = 1.1f;
 	bool doknockdown = false;
 
 	if (vely > base)

@@ -50,9 +50,6 @@ void Config(TDMCore@ this)
 	if(scramble_maps != -1) {
 		sv_mapcycle_shuffle = (scramble_maps != 0);
 	}
-
-	// modifies if the fall damage velocity is higher or lower - TDM has lower velocity
-	rules.set_f32("fall vel modifier", cfg.read_f32("fall_dmg_nerf", 1.3f));
 }
 
 //TDM spawn system
